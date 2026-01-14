@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .fc-header-toolbar .fc-toolbar-chunk {
+        display: flex;
+        align-items: center;
+    }
+    .fc-toolbar-title {
+        margin: 0 1rem !important;
+    }
+    /* Custom Event Styling */
+    .fc-event {
+        cursor: pointer;
+        border: none !important;
+        background: transparent !important;
+        margin-bottom: 4px !important;
+    }
+    .fc-event-content-box {
+        padding: 6px 8px;
+        border-radius: 6px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        color: white;
+        overflow: hidden;
+    }
+    .fc-event-content-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        z-index: 5;
+    }
+    /* Dynamic colors based on type */
+    .event-type-STARLINK .fc-event-content-box {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+    .event-type-EVENT .fc-event-content-box {
+        background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+    }
+    .reserved-event-card {
+        transition: transform 0.2s;
+    }
+    .reserved-event-card:hover {
+        transform: translateY(-3px);
+    }
+</style>
+
+<div class="container-fluid px-4 mt-4 mb-5">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center">
+            <a href="{% url 'bookings:reservation_choice' %}" class="btn btn-outline-secondary me-4">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+            <div>
+                <h2 class="text-uppercase fw-bold {% if reservation_type == 'STARLINK' %}text-success{% else %}text-primary{% endif %} mb-0" style="letter-spacing: 1px;">
+                    {% if reservation_type == 'STARLINK' %}Starlink{% else %}Event{% endif %} Calendar
+                </h2>
+                <p class="text-muted mb-0">Select a date to book a {% if reservation_type == 'STARLINK' %}Starlink unit{% else %}venue/event{% endif %}</p>
+            </div>
+        </div>
+        <a href="{% url 'bookings:dashboard' %}" class="btn btn-dark rounded-pill px-4 py-2 shadow-sm">
+            <i class="bi bi-speedometer2 me-2"></i>Admin
+        </a>
+    </div>
+
+    <!-- Calendar Section -->
+    <div class="card border-0 shadow-sm rounded-3 mb-5">
+        <div class="card-body p-3">
+            <div id="calendar"></div>
+        </div>
+    </div>
+
+    <!-- Reserved List Section (New Frame) -->
+    <div class="card shadow-sm border-0">
+        <div class="card-header {% if reservation_type == 'STARLINK' %}bg-success{% else %}bg-primary{% endif %} text-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-list-check me-2"></i>Reserved List
+            </h5>
+            <small class="text-white-50">Upcoming approved bookings</small>
+        </div>
+        <div class="card-body bg-light">
+            <div class="row g-3">
+                {% for event in events_list %}
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card border-0 shadow-sm h-100 reserved-event-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge {% if reservation_type == 'STARLINK' %}bg-success{% else %}bg-primary{% endif %} bg-opacity-10 text-dark border">
+                                    {{ event.date|date:"M d, Y" }}
+                                </span>
+                                <small class="text-muted fw-bold">{{ event.time_start|time:"g:i A" }}</small>
+                            </div>
+                            <h6 class="fw-bold text-dark mb-1">{{ event.event_name }}</h6>
+                            <small class="text-muted d-block text-truncate"><i class="bi bi-person me-1"></i>{{ event.name }}</small>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5 text-muted">
+                    <i class="bi bi-calendar-x display-6 mb-3 d-block opacity-50"></i>
+                    <p>No upcoming reservations found.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var calendar = new window.FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            height: '85vh', // Dynamic height based on viewport
+            events: '{% url "bookings:get_events" %}?type={{ reservation_type }}',
+            headerToolbar: {
+                left: 'today',
+                center: 'prev title next',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            // Custom Event Rendering
+            eventContent: function(arg) {
+                let timeText = arg.timeText;
+                let title = arg.event.title;
+                return {
+                    html: `
+                        <div class="fc-event-content-box">
+                            <div class="fw-bold small text-uppercase" style="font-size: 0.7rem; opacity: 0.9; margin-bottom: 2px;">${timeText}</div>
+                            <div class="fw-bold" style="font-size: 0.85rem; line-height: 1.2; white-space: normal;">${title}</div>
+                        </div>
+                    `
+                };
+            },
+            eventClassNames: 'event-type-{{ reservation_type }}', // Add class for CSS styling
+            selectable: true,
+            select: function(info) {
+                window.location.href = '{% url 'bookings:book_event' %}?date=' + info.startStr + '&type={{ reservation_type }}';
+            }
+        });
+        calendar.render();
+    });
+</script>
+{% endblock %}

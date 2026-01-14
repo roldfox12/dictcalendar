@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center my-4">
+    <div>
+        <div class="mb-2">
+            <a href="{% url 'bookings:admin_dashboard_choice' %}" class="text-decoration-none text-secondary small">
+                <i class="bi bi-arrow-left"></i> Back to Selection
+            </a>
+        </div>
+        <h2 class="fw-bold text-primary mb-0">{% if reservation_type == 'STARLINK' %}Starlink{% else %}Event{% endif %} Dashboard</h2>
+        <p class="text-muted small">Manage {% if reservation_type == 'STARLINK' %}Starlink{% else %}Event{% endif %} booking requests and schedules</p>
+    </div>
+    <div>
+        <a href="{% url 'bookings:calendar' %}?type={{ reservation_type }}" class="btn btn-outline-primary me-2"><i class="bi bi-calendar3"></i> Calendar</a>
+        <a href="{% url 'bookings:logout' %}" class="btn btn-outline-danger"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mb-4 g-3">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-warning bg-opacity-10 h-100">
+            <div class="card-body text-center">
+                <h1 class="display-4 fw-bold text-warning">{{ pending_count }}</h1>
+                <div class="text-muted fw-bold text-uppercase small">Pending Requests</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-success bg-opacity-10 h-100">
+            <div class="card-body text-center">
+                <h1 class="display-4 fw-bold text-success">{{ approved_count }}</h1>
+                <div class="text-muted fw-bold text-uppercase small">Approved Bookings</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm bg-danger bg-opacity-10 h-100">
+            <div class="card-body text-center">
+                <h1 class="display-4 fw-bold text-danger">{{ rejected_count }}</h1>
+                <div class="text-muted fw-bold text-uppercase small">Rejected</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Schedule Overview -->
+<div class="row mb-4 g-3">
+    <!-- Ongoing Events (Today) -->
+    <div class="col-md-6">
+        <div class="card shadow border-0 h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Ongoing Events (Today)</h5>
+            </div>
+            <div class="card-body">
+                {% if ongoing_events %}
+                    <div class="list-group list-group-flush">
+                    {% for event in ongoing_events %}
+                        <div class="list-group-item px-0 border-bottom">
+                            <div class="d-flex w-100 justify-content-between align-items-center">
+                                <h6 class="mb-1 fw-bold text-primary">{{ event.event_name }}</h6>
+                                <span class="badge bg-light text-dark border">{{ event.time_start|time:"g:i A" }} - {{ event.time_end|time:"g:i A" }}</span>
+                            </div>
+                            <p class="mb-0 small text-muted">{{ event.name }} ({{ event.get_sector_display }})</p>
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center my-4 fst-italic">No events scheduled for today.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Events -->
+    <div class="col-md-6">
+        <div class="card shadow border-0 h-100">
+            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-calendar-event me-2"></i>Upcoming Events</h5>
+                <a href="{% url 'bookings:admin_create_event' %}?type={{ reservation_type }}" class="btn btn-sm btn-light text-info rounded-circle shadow-sm" title="Add Event"><i class="bi bi-plus-lg"></i></a>
+            </div>
+            <div class="card-body">
+                {% if upcoming_events %}
+                    <div class="list-group list-group-flush">
+                    {% for event in upcoming_events|slice:":5" %}
+                        <div class="list-group-item px-0 border-bottom">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1 fw-bold">{{ event.event_name }}</h6>
+                                <small class="text-primary fw-bold">{{ event.date|date:"M d, Y" }}</small>
+                            </div>
+                            <small class="text-muted">{{ event.time_start|time:"g:i A" }} - {{ event.time_end|time:"g:i A" }} | {{ event.name }}</small>
+                        </div>
+                    {% endfor %}
+                    </div>
+                    {% if upcoming_events.count > 5 %}
+                        <div class="text-center mt-3">
+                            <small class="text-muted">And {{ upcoming_events.count|add:"-5" }} more...</small>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted text-center my-4 fst-italic">No upcoming events found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Event Details</th>
+                        <th>Date & Time</th>
+                        <th>Requester</th>
+                        <th>Sector</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="fw-bold">
+                                {{ booking.event_name }}
+                                {% if booking.reservation_type == 'STARLINK' %}
+                                    <span class="badge bg-info text-dark ms-1" style="font-size: 0.7em;">Starlink</span>
+                                {% endif %}
+                            </div>
+                            {% if booking.requirements %}
+                            <a href="{{ booking.requirements.url }}" class="small text-decoration-none" target="_blank">
+                                <i class="bi bi-paperclip"></i> View Requirements
+                            </a>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="fw-bold">{{ booking.date }}</div>
+                            <small class="text-muted">{{ booking.time_start }} - {{ booking.time_end }}</small>
+                        </td>
+                        <td>
+                            <div>{{ booking.name }}</div>
+                            <small class="text-muted">{{ booking.email }}</small><br>
+                            <small class="text-muted">{{ booking.contact }}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ booking.get_sector_display }}</span>
+                            {% if booking.sector == 'OTHER' %}
+                            <div class="small text-muted mt-1">{{ booking.sector_other }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if booking.status == 'PENDING' %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% elif booking.status == 'APPROVED' %}
+                                <span class="badge bg-success">Approved</span>
+                            {% else %}
+                                <span class="badge bg-danger">Rejected</span>
+                                {% if booking.rejection_reason %}
+                                <div class="small text-muted mt-1 fst-italic">"{{ booking.rejection_reason }}"</div>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="d-flex justify-content-end gap-1">
+                            {% if booking.status == 'PENDING' %}
+                            <a href="{% url 'bookings:approve_booking' booking.id %}" class="btn btn-sm btn-success">Approve</a>
+                            <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#rejectModal" data-booking-id="{{ booking.id }}">Reject</button>
+                            {% elif booking.status == 'APPROVED' %}
+                            <a href="{% url 'bookings:edit_booking' booking.id %}" class="btn btn-sm btn-primary">Edit</a>
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejectModal" data-booking-id="{{ booking.id }}">Reject</button>
+                            <a href="{% url 'bookings:delete_booking' booking.id %}" class="btn btn-sm btn-dark" onclick="return confirm('Are you sure you want to delete this booking?');"><i class="bi bi-trash"></i></a>
+                            {% else %}
+                            <a href="{% url 'bookings:approve_booking' booking.id %}" class="btn btn-sm btn-outline-success">Approve</a>
+                            <a href="{% url 'bookings:delete_booking' booking.id %}" class="btn btn-sm btn-dark" onclick="return confirm('Are you sure you want to delete this booking?');"><i class="bi bi-trash"></i></a>
+                            {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">No booking requests found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Rejection Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" id="rejectForm">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title">Reject Booking</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="rejection_reason" class="form-label">Reason for Rejection</label>
+                        <textarea class="form-control" id="rejection_reason" name="rejection_reason" rows="3" required placeholder="e.g., Date unavailable, Incomplete requirements..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Confirm Rejection</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    var rejectModal = document.getElementById('rejectModal');
+    rejectModal.addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        var bookingId = button.getAttribute('data-booking-id');
+        var form = document.getElementById('rejectForm');
+        form.action = "{% url 'bookings:reject_booking' 0 %}".replace('0', bookingId);
+    });
+</script>
+{% endblock %}

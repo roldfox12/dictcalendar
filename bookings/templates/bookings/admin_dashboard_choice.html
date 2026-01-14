@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard Selection</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .selection-container {
+            background-color: white;
+            padding: 50px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 40px;
+        }
+        .btn {
+            display: block;
+            padding: 18px 30px;
+            margin: 20px auto;
+            font-size: 18px;
+            font-weight: 600;
+            text-decoration: none;
+            color: white;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            width: 80%;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 14px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+    <div class="selection-container">
+        <h1>Admin Dashboard</h1>
+        <p class="subtitle">Select the reservation system to manage</p>
+        
+        <a href="{% url 'bookings:dashboard' %}?type=EVENT" class="btn" style="background-color: #007bff;">
+            Manage Event Reservations
+        </a>
+        
+        <a href="{% url 'bookings:dashboard' %}?type=STARLINK" class="btn" style="background-color: #28a745;">
+            Manage Starlink Reservations
+        </a>
+        
+        <div style="margin-top: 30px;">
+            <a href="{% url 'bookings:logout' %}" style="color: #dc3545; text-decoration: none; font-weight: 600;">Logout</a>
+        </div>
+    </div>
+</body>
+</html>

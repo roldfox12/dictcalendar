@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-md-10 col-lg-8">
+        <div class="card shadow border-0 rounded-3">
+            <div class="card-header bg-primary text-white py-2">
+                <h4 class="text-center mb-0">
+                    {% if form.reservation_type.value == 'STARLINK' or form.initial.reservation_type == 'STARLINK' %}
+                        Book Starlink
+                    {% else %}
+                        Book an Event
+                    {% endif %}
+                </h4>
+                {% if request.GET.date %}
+                <div class="text-center small opacity-75">
+                    <i class="bi bi-calendar-event me-1"></i> {{ request.GET.date }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-body p-3">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {{ form.date }}
+                    {{ form.reservation_type }}
+                    
+                    <div class="row g-2">
+                        <!-- Requestor's Name -->
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">{{ form.name.label }}</label>
+                            {{ form.name }}
+                            <div class="text-danger small">{{ form.name.errors.0 }}</div>
+                        </div>
+                        <!-- Event Name -->
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">{{ form.event_name.label }}</label>
+                            {{ form.event_name }}
+                            <div class="text-danger small">{{ form.event_name.errors.0 }}</div>
+                        </div>
+                        <!-- Email -->
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">{{ form.email.label }}</label>
+                            {{ form.email }}
+                            <div class="text-danger small">{{ form.email.errors.0 }}</div>
+                        </div>
+                        <!-- Contact -->
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">{{ form.contact.label }}</label>
+                            {{ form.contact }}
+                            <div class="text-danger small">{{ form.contact.errors.0 }}</div>
+                        </div>
+                        <!-- Time Start & End (Side by Side) -->
+                        <div class="col-6">
+                            <label class="form-label small fw-bold mb-1">{{ form.time_start.label }}</label>
+                            {{ form.time_start }}
+                            <div class="text-danger small">{{ form.time_start.errors.0 }}</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold mb-1">{{ form.time_end.label }}</label>
+                            {{ form.time_end }}
+                            <div class="text-danger small">{{ form.time_end.errors.0 }}</div>
+                        </div>
+                        <!-- Sector -->
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold mb-1">{{ form.sector.label }}</label>
+                            {{ form.sector }}
+                            <div class="text-danger small">{{ form.sector.errors.0 }}</div>
+                        </div>
+                        <!-- Sector Other -->
+                        <div class="col-md-6" id="div_id_sector_other" style="display: none;">
+                            <label class="form-label small fw-bold mb-1">{{ form.sector_other.label }}</label>
+                            {{ form.sector_other }}
+                            <div class="text-danger small">{{ form.sector_other.errors.0 }}</div>
+                        </div>
+                        <!-- Requirements -->
+                        <div class="col-12">
+                            <label class="form-label small fw-bold mb-1">{{ form.requirements.label }} <span class="text-muted fw-normal fst-italic">(Attach request letter)</span></label>
+                            {{ form.requirements }}
+                            <div class="text-danger small">{{ form.requirements.errors.0 }}</div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end mt-3">
+                        <a href="{% url 'bookings:calendar' %}?type={{ form.reservation_type.value|default:form.initial.reservation_type }}" class="btn btn-sm btn-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-sm btn-success">Submit Booking</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add Bootstrap classes to form fields
+        var inputs = document.querySelectorAll('input:not([type="hidden"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea');
+        inputs.forEach(function(input) {
+            input.classList.add('form-control');
+            if (input.type !== 'file') {
+                input.classList.add('form-control-sm');
+            }
+        });
+        var selects = document.querySelectorAll('select');
+        selects.forEach(function(select) {
+            select.classList.add('form-select', 'form-select-sm');
+        });
+
+        // Handle Sector Other visibility
+        var sectorSelect = document.querySelector('select[name="sector"]');
+        var sectorOtherDiv = document.getElementById('div_id_sector_other');
+        
+        function toggleSectorOther() {
+            if (sectorSelect && sectorOtherDiv) {
+                sectorOtherDiv.style.display = (sectorSelect.value === 'OTHER') ? 'block' : 'none';
+            }
+        }
+        if (sectorSelect) {
+            sectorSelect.addEventListener('change', toggleSectorOther);
+            toggleSectorOther(); // Run on load
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Reservation Type</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .selection-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .btn {
+            display: block;
+            padding: 15px 30px;
+            margin: 15px auto;
+            font-size: 18px;
+            font-weight: 600;
+            text-decoration: none;
+            color: white;
+            border-radius: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 80%;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .btn-event {
+            background-color: #007bff;
+        }
+        .btn-starlink {
+            background-color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="selection-container">
+        <h1>Select Reservation Type</h1>
+        <p style="margin-bottom: 30px; color: #666;">Please choose the type of reservation you would like to make:</p>
+        
+        <a href="{% url 'bookings:calendar' %}?type=EVENT" class="btn btn-event">
+            Event Reservation
+        </a>
+        
+        <a href="{% url 'bookings:calendar' %}?type=STARLINK" class="btn btn-starlink">
+            Starlink Reservation
+        </a>
+
+        <a href="{% url 'bookings:admin_dashboard_choice' %}" class="btn" style="background-color: #6c757d; margin-top: 40px;">
+            Admin Dashboard
+        </a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 60vh;">
+    <div class="col-md-8 text-center">
+        <div class="alert alert-success shadow-sm p-5 rounded-3">
+            <i class="bi bi-check-circle-fill display-1 text-success mb-3"></i>
+            <h2 class="alert-heading fw-bold mb-3">Booking Confirmed!</h2>
+            <p class="lead mb-4">
+                Thank you, <strong>{{ booking.name }}</strong>!<br>
+                Your booking for <em>{{ booking.event_name }}</em> on <strong>{{ booking.date }}</strong> has been received.
+            </p>
+            <hr class="my-4">
+            <a href="{% url 'bookings:calendar' %}?type={{ booking.reservation_type }}" class="btn btn-primary px-4 py-2">Back to Calendar</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
